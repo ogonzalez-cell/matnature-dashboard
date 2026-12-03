@@ -216,9 +216,13 @@ tr:last-child td { border-bottom:none; }
     Octubre 2026
     <span class="tab-sub">Cerrado · 825.764 €</span>
   </button>
-  <button class="tab-btn active" onclick="switchTab('nov')" id="tab-nov">
+  <button class="tab-btn" onclick="switchTab('nov')" id="tab-nov">
     Noviembre 2026
     <span class="tab-sub" id="nov-tab-sub">En curso</span>
+  </button>
+  <button class="tab-btn active" onclick="switchTab('dec')" id="tab-dec">
+    Diciembre 2026
+    <span class="tab-sub" id="dec-tab-sub">En curso</span>
   </button>
 </div>
 
@@ -460,7 +464,7 @@ tr:last-child td { border-bottom:none; }
 
 
 <!-- ═══════════════════ PANEL NOVIEMBRE ═══════════════════ -->
-<div class="tab-panel active" id="panel-nov">
+<div class="tab-panel" id="panel-nov">
 
   <div class="hero" id="novHero">
     <div class="hero-row">
@@ -569,6 +573,111 @@ tr:last-child td { border-bottom:none; }
 </div><!-- /panel-nov -->
 
 
+<!-- ═══════════════════ PANEL DICIEMBRE ═══════════════════ -->
+<div class="tab-panel active" id="panel-dec">
+
+  <div class="hero" id="decHero">
+    <div class="hero-row">
+      <div class="hero-amount" id="decAmount">—</div>
+      <div class="hero-target-label">Objetivo <strong>1.000.000 €</strong></div>
+    </div>
+    <div class="bar-wrap"><div class="bar-fill" id="decBarFill" style="width:0%"></div></div>
+    <div class="bar-meta">
+      <span class="bar-pct" id="decBarPct">0,0%</span>
+      <span class="bar-gap" id="decBarGap"></span>
+    </div>
+  </div>
+
+  <div class="note-box" id="decNote">
+    <strong>Diciembre 2026 en curso</strong> — Datos actualizados diariamente. Vendor con lag habitual de 24–48h. <strong>COGS Vendor confirmado hasta día 0</strong> (lag Amazon 2–5 días). Vendor Ads pausado desde 26/11/2026 — vendorAdSpend = 0 en diciembre.
+  </div>
+
+  <div class="strip" id="decStrip">
+    <div class="strip-item"><div class="strip-num accent" id="decDiasDef">—</div><div class="strip-label">días con dato definitivo</div></div>
+    <div class="strip-item"><div class="strip-num sm" id="decMediaDia">—</div><div class="strip-label">media diaria (días def.)</div></div>
+    <div class="strip-item"><div class="strip-num sm" id="decBestDay">—</div><div class="strip-label">mejor día del mes</div></div>
+    <div class="strip-item"><div class="strip-num sm" id="decAdKpi">—</div><div class="strip-label">ACoS último día</div></div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Acumulado Dic (Seller + Vendor)</div>
+      <div class="kpi-val" id="decKpiAcum">—</div>
+      <div class="kpi-sub" id="decKpiAcumSub"></div>
+      <div class="kpi-sub" id="decKpiCogs" style="margin-top:5px;font-size:14px;color:var(--text-sec)"></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Proyección ritmo actual</div>
+      <div class="kpi-val amber" id="decKpiProj">—</div>
+      <div class="kpi-sub" id="decKpiProjSub"></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Nov cerrado vs objetivo</div>
+      <div class="kpi-val amber" id="decKpiNovRef">—</div>
+      <div class="kpi-sub" id="decKpiNovRefSub">Nov calculando…</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Navidad / Reyes</div>
+      <div class="kpi-val">25 dic · 6 ene</div>
+      <div class="kpi-sub">Navidad: 25 dic. Reyes (ES): 6 ene 2027. Black Friday cerrado el 30 nov.</div>
+    </div>
+  </div>
+
+  <div class="section-hd">Acumulado mensual · Diciembre 2026</div>
+  <div class="chart-card">
+    <div class="chart-title">Acumulado Seller + Vendor · Diciembre 2026</div>
+    <div class="chart-sub">Naranja = acumulado real · Rojo = ritmo objetivo (33.333€/día acumulado)</div>
+    <div class="chart-wrap"><canvas id="decDailyChart"></canvas></div>
+    <div class="chart-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--orange)"></div><span>Acumulado real</span></div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--red);opacity:.7"></div><span>Objetivo acumulado (33.333€/día → 1M al mes)</span></div>
+    </div>
+  </div>
+
+  <div class="section-hd">Tabla diaria · Diciembre 2026</div>
+  <div class="daily-table-wrap">
+    <table>
+      <thead><tr><th>Día</th><th>Seller ES</th><th>Vendor ES</th><th>COGS Vendor</th><th>Combinado</th><th>Ads spend</th><th>ACoS</th><th>vs Objetivo</th><th>Acumulado</th></tr></thead>
+      <tbody id="decTableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="section-hd">Publicidad · Diciembre (acumulado disponible)</div>
+  <div class="ads-channels">
+    <div class="ads-ch">
+      <div class="ads-ch-header"><span class="ads-ch-name">Seller ES</span><span class="ch-tag tag-ok">Activo</span></div>
+      <div class="ads-ch-row">
+        <div class="ads-ch-metric"><div class="ads-ch-val" id="decAdsSpend">—</div><div class="ads-ch-label" id="decAdsSpendLabel">Inversión (calculando…)</div></div>
+        <div class="ads-ch-metric"><div class="ads-ch-val" id="decAdsSales">—</div><div class="ads-ch-label">Ventas por ads</div></div>
+      </div>
+      <div class="ads-ch-row">
+        <div class="ads-ch-metric"><div class="ads-ch-val" id="decTacos">—</div><div class="ads-ch-label">TACoS medio</div></div>
+        <div class="ads-ch-metric"><div class="ads-ch-val" id="decImpr">—</div><div class="ads-ch-label" id="decImprLabel">Impresiones (calculando…)</div></div>
+      </div>
+      <div class="ads-ch-pills">
+        <span class="ads-pill" id="decAcosP">ACoS —</span>
+        <span class="ads-pill" id="decRoasP">ROAS —</span>
+        <span class="ads-pill" id="decClicksP">— clics</span>
+      </div>
+      <div class="ads-paused-note">Datos Seller ES vía Epinium. Navidad arranca oficialmente el 25 dic.</div>
+    </div>
+    <div class="ads-ch">
+      <div class="ads-ch-header"><span class="ads-ch-name">Vendor ES</span><span class="ads-pill ads-pill-muted">Pausado</span></div>
+      <div class="ads-ch-row">
+        <div class="ads-ch-metric"><div class="ads-ch-val">0 €</div><div class="ads-ch-label">Inversión</div></div>
+        <div class="ads-ch-metric"><div class="ads-ch-val">0 €</div><div class="ads-ch-label">Ventas atribuidas</div></div>
+      </div>
+      <div class="ads-ch-pills">
+        <span class="ads-pill ads-pill-muted">Pausado desde 26/11/2026</span>
+      </div>
+      <div class="ads-paused-note">Campañas Vendor pausadas desde el 26 nov 2026. vendorAdSpend = 0 en diciembre.</div>
+    </div>
+  </div>
+
+  <p class="footer">Seller ES + Vendor ES — ventas netas sin IVA · Objetivo mensual combinado 1.000.000 € · Datos: Epinium · Actualización diaria</p>
+</div><!-- /panel-dec -->
+
+
 <script>
 /* ═══════════════════════════════════════════════════
    DATOS — actualizar aquí cada día
@@ -618,6 +727,15 @@ const NOV_DATA = [
 // actualizado automáticamente 2026-12-01
 const NOV_OBJETIVO_DIARIO = 33333;
 const NOV_DIAS_MES = 30;
+
+// ── DICIEMBRE ──
+// null = sin dato aún | -1 = en curso (parcial, hoy)
+// Añadir filas a medida que cierren días (actualizado por matnature-dashboard-daily)
+const DEC_DATA = [
+];
+// actualizado automáticamente
+const DEC_OBJETIVO_DIARIO = 33333;
+const DEC_DIAS_MES = 31;
 
 // ── OCTUBRE ──
 // null = sin dato aún | -1 = en curso (parcial, hoy)
@@ -669,7 +787,7 @@ function switchTab(tab) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('panel-' + tab).classList.add('active');
   document.getElementById('tab-' + tab).classList.add('active');
-  const labels = { sep: 'Septiembre 2026 · Cierre definitivo', oct: 'Octubre 2026 · Cerrado', nov: 'Noviembre 2026 · En curso' };
+  const labels = { sep: 'Septiembre 2026 · Cierre definitivo', oct: 'Octubre 2026 · Cerrado', nov: 'Noviembre 2026 · En curso', dec: 'Diciembre 2026 · En curso' };
   document.getElementById('headerPeriod').textContent = labels[tab] || '';
 }
 
@@ -1103,10 +1221,181 @@ function renderNov() {
   });
 }
 
+// ── Render diciembre ──
+function renderDec() {
+  const dias = DEC_DATA;
+  const allDays = Array.from({length: DEC_DIAS_MES}, (_, i) => i + 1);
+  const labels = allDays.map(d => d + ' dic');
+  const objetivoLine = allDays.map(d => d * DEC_OBJETIVO_DIARIO);
+
+  if (!dias || dias.length === 0) {
+    const $d = id => document.getElementById(id);
+    if ($d('decAmount')) $d('decAmount').textContent = '0 €';
+    if ($d('decBarFill')) $d('decBarFill').style.width = '0%';
+    if ($d('decBarPct')) $d('decBarPct').textContent = '0,0% del objetivo';
+    if ($d('decBarGap')) $d('decBarGap').textContent = 'sin datos aún';
+    if ($d('decDiasDef')) $d('decDiasDef').textContent = '0';
+    if ($d('decMediaDia')) $d('decMediaDia').textContent = '—';
+    if ($d('decBestDay')) $d('decBestDay').textContent = '—';
+    if ($d('decAdKpi')) $d('decAdKpi').textContent = '—';
+    if ($d('dec-tab-sub')) $d('dec-tab-sub').textContent = 'Sin datos aún';
+    const novTotal = NOV_DATA.reduce((a, d) => a + (d.seller || 0) + (d.vendor || 0), 0);
+    const novPct = (novTotal / 1000000 * 100).toFixed(1);
+    if ($d('decKpiNovRef')) $d('decKpiNovRef').textContent = novTotal.toLocaleString('es-ES') + ' €';
+    if ($d('decKpiNovRefSub')) $d('decKpiNovRefSub').textContent = novPct + '% del objetivo · déficit ' + (1000000 - novTotal).toLocaleString('es-ES') + ' €';
+    new Chart(document.getElementById('decDailyChart'), {
+      type: 'line',
+      data: { labels, datasets: [
+        { label: 'Acumulado real', data: allDays.map(() => null), borderColor: '#FF9900', backgroundColor: 'rgba(255,153,0,0.10)', borderWidth: 2.5, pointRadius: 0, fill: true, tension: 0.3, spanGaps: false },
+        { label: 'Objetivo 1.000.000€', data: objetivoLine, borderColor: 'rgba(192,57,43,0.60)', borderWidth: 1.5, borderDash: [3, 3], pointRadius: 0, fill: false }
+      ]},
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.raw === null ? null : ' ' + ctx.dataset.label + ': ' + Math.round(ctx.raw).toLocaleString('es-ES') + ' €' }, filter: item => item.raw !== null } },
+        scales: {
+          x: { grid: { color: 'rgba(128,128,128,0.12)', drawBorder: false }, ticks: { maxRotation: 45, font: { size: 14 }, maxTicksLimit: 16 } },
+          y: { grid: { color: 'rgba(128,128,128,0.12)', drawBorder: false }, ticks: { callback: v => (v / 1000).toFixed(0) + 'k€', font: { size: 14 } }, min: 0 }
+        }
+      }
+    });
+    return;
+  }
+
+  const definitivos = dias.filter(d => d.definitivo && d.seller !== null);
+  const parciales = dias.filter(d => !d.definitivo && d.seller !== null);
+  const allWithData = [...definitivos, ...parciales];
+  const totalSeller = allWithData.reduce((a, d) => a + (d.seller || 0), 0);
+  const totalVendor = allWithData.reduce((a, d) => a + (d.vendor || 0), 0);
+  const totalCombined = totalSeller + totalVendor;
+  const numDef = definitivos.length;
+  const numAll = allWithData.length;
+  const mediaDia = numDef > 0 ? Math.round(definitivos.reduce((a, d) => a + (d.seller || 0) + (d.vendor || 0), 0) / numDef)
+                              : numAll > 0 ? Math.round(totalCombined / numAll) : 0;
+  const bestDay = numAll > 0 ? Math.max(...allWithData.map(d => (d.seller || 0) + (d.vendor || 0))) : 0;
+  const diasRestantes = DEC_DIAS_MES - numAll;
+  const proj = numAll > 0 ? Math.round(totalCombined + mediaDia * diasRestantes) : 0;
+  const pct = (totalCombined / 1000000 * 100).toFixed(1);
+  const lastDef = dias.filter(d => d.acos !== null && d.acos !== undefined).slice(-1)[0];
+
+  document.getElementById('decAmount').textContent = totalCombined.toLocaleString('es-ES') + ' €';
+  document.getElementById('decBarFill').style.width = Math.min(pct, 100) + '%';
+  document.getElementById('decBarPct').textContent = pct + '% del objetivo';
+  document.getElementById('decBarGap').textContent = 'días: ' + numAll + ' · ' + diasRestantes + ' por correr';
+  document.getElementById('decDiasDef').textContent = numDef;
+  document.getElementById('decMediaDia').textContent = mediaDia.toLocaleString('es-ES') + ' €';
+  document.getElementById('decBestDay').textContent = bestDay.toLocaleString('es-ES') + ' €';
+  document.getElementById('decAdKpi').textContent = lastDef ? lastDef.acos + '%' : '—';
+  document.getElementById('decKpiAcum').textContent = totalCombined.toLocaleString('es-ES') + ' €';
+  document.getElementById('decKpiAcumSub').textContent = numAll > 0
+    ? 'Seller ' + totalSeller.toLocaleString('es-ES') + ' + Vendor ' + totalVendor.toLocaleString('es-ES') + ' €'
+    : 'sin datos aún';
+  const totalCogs = allWithData.reduce((a, d) => a + (d.vendorCogs !== null && d.vendorCogs !== undefined ? d.vendorCogs : 0), 0);
+  const lastCogsDay = [...allWithData].reverse().find(d => d.vendorCogs !== null && d.vendorCogs !== undefined);
+  const cogsEl = document.getElementById('decKpiCogs');
+  if (cogsEl) {
+    cogsEl.textContent = lastCogsDay
+      ? 'COGS Vendor acum.: ' + totalCogs.toLocaleString('es-ES') + ' € (hasta día ' + lastCogsDay.dia + ')'
+      : 'COGS Vendor: pendiente (lag Amazon 2–5 días)';
+  }
+  document.getElementById('decKpiProj').textContent = numAll > 0 ? proj.toLocaleString('es-ES') + ' €' : '—';
+  document.getElementById('decKpiProjSub').textContent = numAll > 0 ? mediaDia.toLocaleString('es-ES') + ' €/día × ' + DEC_DIAS_MES + ' días' : 'pendiente';
+  document.getElementById('dec-tab-sub').textContent = 'En curso · ' + totalCombined.toLocaleString('es-ES') + ' € · ' + numAll + ' días';
+
+  const novTotal = NOV_DATA.reduce((a, d) => a + (d.seller || 0) + (d.vendor || 0), 0);
+  const novPct = (novTotal / 1000000 * 100).toFixed(1);
+  const decNovRef = document.getElementById('decKpiNovRef');
+  if (decNovRef) decNovRef.textContent = novTotal.toLocaleString('es-ES') + ' €';
+  const decNovRefSub = document.getElementById('decKpiNovRefSub');
+  if (decNovRefSub) decNovRefSub.textContent = novPct + '% del objetivo · déficit ' + (1000000 - novTotal).toLocaleString('es-ES') + ' €';
+
+  const tbody = document.getElementById('decTableBody');
+  tbody.innerHTML = '';
+  let accum = 0;
+  DEC_DATA.forEach(d => {
+    const tr = document.createElement('tr');
+    const s = d.seller;
+    const v = d.vendor || 0;
+    const combined = s !== null ? s + v : null;
+    if (combined !== null) accum += combined;
+    const diff = combined !== null ? combined - DEC_OBJETIVO_DIARIO : null;
+    const diffClass = diff === null ? '' : diff >= 0 ? 'td-above' : 'td-below';
+    const diffTxt = diff === null ? '—' : (diff >= 0 ? '+' : '') + diff.toLocaleString('es-ES') + ' €';
+    const badgeHtml = d.badge ? `<span class="badge-prime">${d.badge}</span>` : '';
+    const p = !d.definitivo ? 'td-partial' : '';
+    const cogsVendor = d.vendorCogs !== undefined && d.vendorCogs !== null
+      ? (d.vendorCogs > 0 ? d.vendorCogs.toLocaleString('es-ES') + ' €' : '—') : '—';
+    tr.innerHTML = `
+      <td>${d.dia} dic${badgeHtml}</td>
+      <td class="${p}">${s !== null ? s.toLocaleString('es-ES') + ' €' : '—'}</td>
+      <td class="${p}">${v ? v.toLocaleString('es-ES') + ' €' : '—'}</td>
+      <td class="${p}" style="color:var(--text-sec)">${cogsVendor}</td>
+      <td class="${p}" style="font-weight:600">${combined !== null ? combined.toLocaleString('es-ES') + ' €' : '—'}</td>
+      <td class="${p}">${d.adSpend !== undefined ? d.adSpend.toLocaleString('es-ES') + ' €' : '—'}</td>
+      <td class="${p}">${d.acos !== null && d.acos !== undefined ? d.acos + '%' : '—'}</td>
+      <td class="${diffClass}">${diffTxt}</td>
+      <td class="${p}">${combined !== null ? accum.toLocaleString('es-ES') + ' €' : '—'}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  let runningReal = 0;
+  const realAccum = allDays.map(d => {
+    const entry = DEC_DATA.find(e => e.dia === d);
+    if (!entry || entry.seller === null) return null;
+    runningReal += (entry.seller || 0) + (entry.vendor || 0);
+    return runningReal;
+  });
+
+  const sellerAdsActive = DEC_DATA.filter(d => (d.adSpend || 0) > 0);
+  const sellerSpendTotal = DEC_DATA.reduce((a, d) => a + (d.adSpend || 0), 0);
+  const sellerSalesTotal = DEC_DATA.reduce((a, d) => a + (d.adSales || 0), 0);
+  const sellerImprTotal  = DEC_DATA.reduce((a, d) => a + (d.imprSeller || 0), 0);
+  const sellerClkTotal   = DEC_DATA.reduce((a, d) => a + (d.clicksSeller || 0), 0);
+  const sellerLastDay    = sellerAdsActive.length > 0 ? Math.max(...sellerAdsActive.map(d => d.dia)) : 0;
+  const sellerRange      = sellerLastDay > 1 ? 'días 1–' + sellerLastDay : sellerLastDay === 1 ? 'día 1' : '—';
+  const sellerDaysAcos   = DEC_DATA.filter(d => (d.adSpend || 0) > 0 && (d.adSales || 0) > 0);
+  const sellerSpendAcos  = sellerDaysAcos.reduce((a, d) => a + d.adSpend, 0);
+  const sellerSalesAcos  = sellerDaysAcos.reduce((a, d) => a + d.adSales, 0);
+  const sellerAcos       = sellerSalesAcos > 0 ? (sellerSpendAcos / sellerSalesAcos * 100).toFixed(1) : null;
+  const sellerRoas       = sellerSalesAcos > 0 ? (sellerSalesAcos / sellerSpendAcos).toFixed(1) : null;
+  const tacosDec = totalCombined > 0 && sellerSpendTotal > 0 ? (sellerSpendTotal / totalCombined * 100).toFixed(1) : null;
+
+  const $ = id => document.getElementById(id);
+  const fmt = n => n.toLocaleString('es-ES');
+  if ($('decAdsSpend')) { $('decAdsSpend').textContent = sellerSpendTotal > 0 ? fmt(sellerSpendTotal) + ' €' : '—'; $('decAdsSpendLabel').textContent = 'Inversión (' + sellerRange + ')'; }
+  if ($('decAdsSales')) $('decAdsSales').textContent = sellerSalesTotal > 0 ? fmt(sellerSalesTotal) + ' €' : '—';
+  if ($('decTacos'))    $('decTacos').textContent    = tacosDec ? tacosDec.replace('.', ',') + '%' : '—';
+  if ($('decImpr'))     { $('decImpr').textContent = sellerImprTotal > 0 ? fmt(sellerImprTotal) : '—'; $('decImprLabel').textContent = 'Impresiones (' + sellerRange + ')'; }
+  if ($('decAcosP'))    $('decAcosP').textContent   = sellerAcos ? 'ACoS ' + sellerAcos.replace('.', ',') + '%' : 'ACoS —';
+  if ($('decRoasP'))    $('decRoasP').textContent   = sellerRoas ? 'ROAS ' + sellerRoas.replace('.', ',') + 'x' : 'ROAS —';
+  if ($('decClicksP'))  $('decClicksP').textContent = sellerClkTotal > 0 ? fmt(sellerClkTotal) + ' clics' : '— clics';
+
+  new Chart(document.getElementById('decDailyChart'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Acumulado real', data: realAccum, borderColor: '#FF9900', backgroundColor: 'rgba(255,153,0,0.10)', borderWidth: 2.5, pointRadius: allDays.map((_, i) => realAccum[i] !== null ? 3 : 0), pointBackgroundColor: '#FF9900', fill: true, tension: 0.3, spanGaps: false },
+        { label: 'Objetivo 1.000.000€', data: objetivoLine, borderColor: 'rgba(192,57,43,0.60)', borderWidth: 1.5, borderDash: [3, 3], pointRadius: 0, fill: false }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => { if (ctx.raw === null) return null; return ' ' + ctx.dataset.label + ': ' + Math.round(ctx.raw).toLocaleString('es-ES') + ' €'; } }, filter: item => item.raw !== null } },
+      scales: {
+        x: { grid: { color: 'rgba(128,128,128,0.12)', drawBorder: false }, ticks: { maxRotation: 45, font: { size: 14 }, maxTicksLimit: 16 } },
+        y: { grid: { color: 'rgba(128,128,128,0.12)', drawBorder: false }, ticks: { callback: v => (v / 1000).toFixed(0) + 'k€', font: { size: 14 } }, min: 0 }
+      }
+    }
+  });
+}
+
 if (document.fonts) {
-  document.fonts.ready.then(() => { renderNov(); renderOct(); renderSep(); });
+  document.fonts.ready.then(() => { renderDec(); renderNov(); renderOct(); renderSep(); });
 } else {
-  renderNov(); renderOct(); renderSep();
+  renderDec(); renderNov(); renderOct(); renderSep();
 }
 </script>
 </body>
