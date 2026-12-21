@@ -589,7 +589,7 @@ tr:last-child td { border-bottom:none; }
   </div>
 
   <div class="note-box" id="decNote">
-    <strong>Diciembre 2026 en curso</strong> — Datos actualizados diariamente. Vendor con lag habitual de 24–48h. <strong>COGS Vendor confirmado hasta día 18</strong> (lag Amazon 2–5 días). Vendor Ads pausado desde 26/11/2026 — vendorAdSpend = 0 en diciembre.
+    <strong>Diciembre 2026 en curso</strong> — Datos actualizados diariamente. Vendor con lag habitual de 24–48h. <strong>COGS Vendor confirmado hasta día 18</strong> (lag Amazon 2–5 días). Vendor Ads reactivado el 14/12/2026. <span id="decVendorNoteInline">Estado calculando…</span>
   </div>
 
   <div class="strip" id="decStrip">
@@ -662,15 +662,15 @@ tr:last-child td { border-bottom:none; }
       <div class="ads-paused-note">Datos Seller ES vía Epinium. Navidad arranca oficialmente el 25 dic.</div>
     </div>
     <div class="ads-ch">
-      <div class="ads-ch-header"><span class="ads-ch-name">Vendor ES</span><span class="ads-pill ads-pill-muted">Pausado</span></div>
+      <div class="ads-ch-header"><span class="ads-ch-name">Vendor ES</span><span id="decVendorBadge" class="ads-pill ads-pill-muted">—</span></div>
       <div class="ads-ch-row">
-        <div class="ads-ch-metric"><div class="ads-ch-val">0 €</div><div class="ads-ch-label">Inversión</div></div>
-        <div class="ads-ch-metric"><div class="ads-ch-val">0 €</div><div class="ads-ch-label">Ventas atribuidas</div></div>
+        <div class="ads-ch-metric"><div class="ads-ch-val" id="decVendorSpend">—</div><div class="ads-ch-label" id="decVendorSpendLabel">Inversión</div></div>
+        <div class="ads-ch-metric"><div class="ads-ch-val" id="decVendorSales">—</div><div class="ads-ch-label">Ventas atribuidas</div></div>
       </div>
       <div class="ads-ch-pills">
-        <span class="ads-pill ads-pill-muted">Pausado desde 26/11/2026</span>
+        <span id="decVendorRangePill" class="ads-pill ads-pill-muted">—</span>
       </div>
-      <div class="ads-paused-note">Campañas Vendor pausadas desde el 26 nov 2026. vendorAdSpend = 0 en diciembre.</div>
+      <div class="ads-paused-note" id="decVendorNote">Calculando estado Vendor Ads…</div>
     </div>
   </div>
 
@@ -745,8 +745,8 @@ const DEC_DATA = [
   { dia: 11, seller: 21411, vendor: 14580, adSpend: 2289, adSales: 11056, vendorAdSpend: 0, vendorAdSales: 0, imprSeller: 317406, clicksSeller: 2590, imprVendor: 0, clicksVendor: 0, acos: 20.7, tacos: 6.4, uds: 250, vendorCogs: 11696, definitivo: true },
   { dia: 12, seller: 18709, vendor: 5076, adSpend: 2291, adSales: 9283, vendorAdSpend: 0, vendorAdSales: 0, imprSeller: 308769, clicksSeller: 2572, imprVendor: 0, clicksVendor: 0, acos: 24.7, tacos: 9.6, uds: 232, vendorCogs: 3857, definitivo: true },
   { dia: 13, seller: 23053, vendor: 2488, adSpend: 2457, adSales: 6656, vendorAdSpend: 0, vendorAdSales: 0, imprSeller: 372157, clicksSeller: 2776, imprVendor: 0, clicksVendor: 0, acos: 36.9, tacos: 9.6, uds: 272, vendorCogs: 1883, definitivo: true },
-  { dia: 14, seller: 23872, vendor: 18286, adSpend: 2368, adSales: 7554, vendorAdSpend: 0, vendorAdSales: 0, imprSeller: 377615, clicksSeller: 2685, imprVendor: 0, clicksVendor: 0, acos: 31.3, tacos: 5.6, uds: 291, vendorCogs: 14864, definitivo: true },
-  { dia: 15, seller: 15760, vendor: 9626, adSpend: 2141, adSales: 3889, vendorAdSpend: 0, vendorAdSales: 0, imprSeller: 313937, clicksSeller: 2383, imprVendor: 0, clicksVendor: 0, acos: 55.0, tacos: 8.4, uds: 192, vendorCogs: 8128, definitivo: true },
+  { dia: 14, seller: 23872, vendor: 18286, adSpend: 2368, adSales: 7554, vendorAdSpend: 118, vendorAdSales: 486, imprSeller: 377615, clicksSeller: 2685, imprVendor: 0, clicksVendor: 0, acos: 31.3, tacos: 5.6, uds: 291, vendorCogs: 14864, definitivo: true },
+  { dia: 15, seller: 15760, vendor: 9626, adSpend: 2141, adSales: 3889, vendorAdSpend: 142, vendorAdSales: 1076, imprSeller: 313937, clicksSeller: 2383, imprVendor: 0, clicksVendor: 0, acos: 55.0, tacos: 8.4, uds: 192, vendorCogs: 8128, definitivo: true },
   { dia: 16, seller: 12208, vendor: 15900, adSpend: 1960, adSales: 5970, vendorAdSpend: 131, vendorAdSales: 361, imprSeller: 311273, clicksSeller: 2356, imprVendor: 27052, clicksVendor: 152, acos: 32.8, tacos: 7.4, uds: 144, vendorCogs: 13255, definitivo: true },
   { dia: 17, seller: 11185, vendor: 14948, adSpend: 1970, adSales: 3663, vendorAdSpend: 191, vendorAdSales: 110, imprSeller: 319957, clicksSeller: 2292, imprVendor: 41894, clicksVendor: 198, acos: 53.8, tacos: 8.3, uds: 134, vendorCogs: 12217, definitivo: true },
   { dia: 18, seller: 7869, vendor: 20540, adSpend: 1758, adSales: 2134, vendorAdSpend: 175, vendorAdSales: 611, imprSeller: 314523, clicksSeller: 2047, imprVendor: 36298, clicksVendor: 173, acos: 82.4, tacos: 6.8, uds: 100, vendorCogs: 17581, definitivo: true },
@@ -1390,6 +1390,27 @@ function renderDec() {
   if ($('decAcosP'))    $('decAcosP').textContent   = sellerAcos ? 'ACoS ' + sellerAcos.replace('.', ',') + '%' : 'ACoS —';
   if ($('decRoasP'))    $('decRoasP').textContent   = sellerRoas ? 'ROAS ' + sellerRoas.replace('.', ',') + 'x' : 'ROAS —';
   if ($('decClicksP'))  $('decClicksP').textContent = sellerClkTotal > 0 ? fmt(sellerClkTotal) + ' clics' : '— clics';
+
+  // Vendor Ads dic — 100% dinámico desde DEC_DATA
+  const decVendorAdsActive  = DEC_DATA.filter(d => (d.vendorAdSpend || 0) > 0);
+  const decVendorSpendTotal = DEC_DATA.reduce((a, d) => a + (d.vendorAdSpend || 0), 0);
+  const decVendorSalesTotal = DEC_DATA.reduce((a, d) => a + (d.vendorAdSales || 0), 0);
+  const decVendorFirstDay   = decVendorAdsActive.length > 0 ? Math.min(...decVendorAdsActive.map(d => d.dia)) : null;
+  const decVendorLastDay    = decVendorAdsActive.length > 0 ? Math.max(...decVendorAdsActive.map(d => d.dia)) : 0;
+  const decVendorAcosVal    = decVendorSalesTotal > 0 ? (decVendorSpendTotal / decVendorSalesTotal * 100).toFixed(1) : null;
+  if ($('decVendorBadge')) {
+    if (decVendorSpendTotal > 0) { $('decVendorBadge').textContent = 'Activo'; $('decVendorBadge').className = 'ch-tag tag-ok'; }
+    else { $('decVendorBadge').textContent = 'Sin gasto'; $('decVendorBadge').className = 'ads-pill ads-pill-muted'; }
+  }
+  if ($('decVendorSpend')) $('decVendorSpend').textContent = decVendorSpendTotal > 0 ? fmt(decVendorSpendTotal) + ' €' : '0 €';
+  if ($('decVendorSpendLabel') && decVendorFirstDay) $('decVendorSpendLabel').textContent = 'Inversión (días ' + decVendorFirstDay + '–' + decVendorLastDay + ')';
+  if ($('decVendorSales')) $('decVendorSales').textContent = decVendorSalesTotal > 0 ? fmt(decVendorSalesTotal) + ' €' : '0 €';
+  if ($('decVendorRangePill')) {
+    if (decVendorSpendTotal > 0) { $('decVendorRangePill').textContent = fmt(decVendorSpendTotal) + ' € · días ' + decVendorFirstDay + '–' + decVendorLastDay; $('decVendorRangePill').className = 'ads-pill'; }
+    else { $('decVendorRangePill').textContent = 'Sin gasto en diciembre'; $('decVendorRangePill').className = 'ads-pill ads-pill-muted'; }
+  }
+  if ($('decVendorNote')) $('decVendorNote').textContent = decVendorSpendTotal > 0 ? 'Campañas Vendor activas desde día ' + decVendorFirstDay + ' dic (reactivadas). ACoS: ' + (decVendorAcosVal ? decVendorAcosVal.replace('.', ',') + '%' : 'calculando') + '. Datos vía Epinium.' : 'Sin gasto Vendor en diciembre hasta ahora.';
+  if ($('decVendorNoteInline') && decVendorSpendTotal > 0) $('decVendorNoteInline').textContent = 'Activo desde día ' + decVendorFirstDay + ' — ' + fmt(decVendorSpendTotal) + ' € · ACoS ' + (decVendorAcosVal ? decVendorAcosVal.replace('.', ',') + '%' : '—');
 
   new Chart(document.getElementById('decDailyChart'), {
     type: 'line',
