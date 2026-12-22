@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matnature Vendor — Stock &amp; Ventas por Marketplace</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #F0F0F0; color: #3F3F3F; font-size: 13px; }
+
+  /* HEADER */
+  .header { background: #1A1A1A; padding: 16px 24px; display: flex; align-items: center; gap: 16px; }
+  .header-logo { background: #FF9900; color: #1A1A1A; font-weight: 700; font-size: 15px; padding: 6px 12px; border-radius: 4px; letter-spacing: 1px; }
+  .header-title { color: #FFFFFF; font-size: 16px; font-weight: 600; }
+  .header-sub { color: #999; font-size: 12px; }
+  .header-updated { margin-left: auto; color: #777; font-size: 11px; text-align: right; }
+
+  /* TABS */
+  .tab-bar { background: #1A1A1A; border-bottom: 2px solid #FF9900; display: flex; padding: 0 24px; gap: 2px; }
+  .tab { padding: 10px 20px; color: #999; cursor: pointer; font-weight: 600; font-size: 13px; border-radius: 4px 4px 0 0; transition: all 0.2s; border: none; background: transparent; font-family: inherit; display: inline-block; }
+  .tab:hover { color: #FF9900; background: rgba(255,153,0,0.08); }
+  .tab .flag { margin-right: 6px; }
+  .tab .badge { background: rgba(255,255,255,0.3); color: #1A1A1A; font-size: 10px; padding: 1px 5px; border-radius: 10px; margin-left: 6px; vertical-align: middle; }
+
+  /* CONTENT */
+  .content { display: none; padding: 20px 24px; }
+
+  /* SECTION */
+  .section { background: #FFFFFF; border-radius: 8px; margin-bottom: 16px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .section-header { background: #1A1A1A; color: #FFFFFF; padding: 10px 16px; display: flex; align-items: center; gap: 10px; }
+  .section-header h3 { font-size: 13px; font-weight: 700; letter-spacing: 0.5px; }
+  .section-header .badge-orange { background: #FF9900; color: #1A1A1A; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+  .section-header .badge-grey { background: #555; color: #FFF; font-size: 11px; padding: 2px 8px; border-radius: 4px; }
+  .section-body { padding: 0; }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; }
+  th { background: #F0F0F0; color: #3F3F3F; font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 8px 12px; text-align: left; letter-spacing: 0.3px; }
+  td { padding: 8px 12px; border-bottom: 1px solid #F0F0F0; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #FAFAFA; }
+  .asin { font-family: monospace; font-size: 11px; color: #5A5A5A; }
+  .stock-num { font-weight: 700; font-size: 15px; color: #FF9900; }
+  .stock-zero { font-weight: 700; font-size: 15px; color: #ccc; }
+  .familia { font-size: 11px; color: #5A5A5A; display: block; }
+  .medida { font-weight: 600; color: #3F3F3F; }
+  .oos-badge { background: #FFE0E0; color: #C00; font-size: 10px; padding: 2px 7px; border-radius: 10px; font-weight: 700; }
+  .ok-badge { background: #E8F8E8; color: #060; font-size: 10px; padding: 2px 7px; border-radius: 10px; font-weight: 700; }
+
+  /* TOTAL ROW */
+  .total-row td { background: #1A1A1A; color: #FFF; font-weight: 700; border-bottom: none; }
+  .total-row .stock-num { color: #FF9900; }
+
+  /* INFO BOX */
+  .info-box { margin: 16px; padding: 12px 16px; background: #FFF8E7; border-left: 4px solid #FF9900; border-radius: 4px; font-size: 12px; color: #5A5A5A; }
+
+  /* PENDING SECTION */
+  .pending-section { background: #FFF; border-radius: 8px; margin-bottom: 16px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 2px dashed #E0E0E0; }
+  .pending-header { background: #F5F5F5; padding: 10px 16px; display: flex; align-items: center; gap: 8px; }
+  .pending-header h3 { font-size: 12px; color: #999; font-weight: 600; }
+  .pending-body { padding: 24px 16px; text-align: center; color: #bbb; font-size: 12px; }
+  .pending-icon { font-size: 24px; margin-bottom: 8px; }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .kpi-card { background: #FFF; border-radius: 8px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .kpi-label { font-size: 11px; text-transform: uppercase; color: #999; font-weight: 700; letter-spacing: 0.5px; }
+  .kpi-value { font-size: 28px; font-weight: 700; color: #FF9900; margin: 4px 0 2px; }
+  .kpi-sub { font-size: 11px; color: #5A5A5A; }
+
+  /* EU NOTE */
+  .eu-note { background: #1A1A1A; color: #FFF; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; font-size: 12px; }
+  .eu-note strong { color: #FF9900; }
+  #sec-ventas { order: -1; }
+  /* Marketplace tabs — CSS puro */
+  input[name="mp"] { display: none; }
+  #r-it:checked ~ #tab-it, #r-de:checked ~ #tab-de, #r-fr:checked ~ #tab-fr { display: block; }
+  #r-es:checked ~ #tab-es { display: flex; flex-direction: column; }
+  #r-es:checked ~ .tab-bar label[for="r-es"],
+  #r-it:checked ~ .tab-bar label[for="r-it"],
+  #r-de:checked ~ .tab-bar label[for="r-de"],
+  #r-fr:checked ~ .tab-bar label[for="r-fr"] { color: #1A1A1A; background: #FF9900; }
+  /* Periodo tabs — CSS puro */
+  input[name="period"] { display: none; }
+  #pview-30d, #pview-15d, #pview-1d { display: none !important; }
+  #per-30d:checked ~ #pview-30d,
+  #per-15d:checked ~ #pview-15d,
+  #per-1d:checked ~ #pview-1d { display: block !important; }
+  .ptab { padding:10px 20px;cursor:pointer;font-size:12px;font-weight:600;color:#999;border-bottom:3px solid transparent;margin-bottom:-2px;background:transparent;font-family:inherit;display:inline-block; }
+  #per-30d:checked ~ .ptabs-bar .ptab[for="per-30d"],
+  #per-15d:checked ~ .ptabs-bar .ptab[for="per-15d"],
+  #per-1d:checked ~ .ptabs-bar .ptab[for="per-1d"] { color:#1A1A1A; border-bottom-color:#FF9900; }
+</style>
+</head>
+<body>
+<input type="radio" id="r-es" name="mp" checked>
+<input type="radio" id="r-it" name="mp">
+<input type="radio" id="r-de" name="mp">
+<input type="radio" id="r-fr" name="mp">
+<div class="header">
+  <div class="header-logo">ROICOS</div>
+  <div>
+    <div class="header-title">Matnature Vendor — Stock &amp; Ventas por Marketplace</div>
+    <div class="header-sub">Canal Vendor Amazon · Almacén propio Amazon (no dropshipping)</div>
+  </div>
+  <div class="header-updated">Actualizado: 22/12/2026<br><span style="color:#FF9900">Stock: 20 dic 2026</span></div>
+</div>
+
+<div class="tab-bar">
+  <label for="r-es" class="tab">🇪🇸 España <span class="badge">3 vendor codes</span></label>
+  <label for="r-it" class="tab">🇮🇹 Italia <span class="badge">6 ASINs</span></label>
+  <label for="r-de" class="tab">🇩🇪 Alemania <span class="badge">6 ASINs</span></label>
+  <label for="r-fr" class="tab">🇫🇷 Francia <span class="badge">4 ASINs</span></label>
+</div>
+
+<!-- ===== ES ===== -->
+<div id="tab-es" class="content active">
+  <div class="kpi-card" style="margin-bottom:16px;max-width:360px">
+    <div class="kpi-label">Stock disponible en Almacén Amazon</div>
+    <div class="kpi-value">419</div>
+    <div class="kpi-sub">16 ASINs con stock · 19 dic 2026</div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <h3>ALMACÉN AMAZON — ASINs con stock disponible</h3>
+      <span class="badge-orange">419 u · 19 dic 2026</span>
+      <span class="badge-grey">Vendor code O178C</span>
+    </div>
+    <div class="section-body">
+      <table>
+        <thead>
+          <tr>
+            <th>ASIN</th>
+            <th>Familia</th>
+            <th>Medida</th>
+            <th style="text-align:right">Stock Amazon</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="asin">B0937JMGNL</td><td><span class="familia">Platinum</span></td><td>90×190 cm</td><td style="text-align:right"><span class="stock-num">151</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr><td class="asin">B08B3Z7S6J</td><td><span class="familia">Zerobact Sac</span></td><td>180×200 cm</td><td style="text-align:right"><span class="stock-num">95</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr><td class="asin">B0DMT8DN76</td><td><span class="familia">Essential</span></td><td>135×190 cm</td><td style="text-align:right"><span class="stock-num">41</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr><td class="asin">B0937LH9YT</td><td><span class="familia">Platinum</span></td><td>160×190 cm</td><td style="text-align:right"><span class="stock-num">26</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr><td class="asin">B0DMT8D6LC</td><td><span class="familia">Essential</span></td><td>105×200 cm</td><td style="text-align:right"><span class="stock-num">25</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr><td class="asin">B09L1P74SK</td><td><span class="familia">Platinum</span></td><td>140×190 cm</td><td style="text-align:right"><span class="stock-num">23</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr><td class="asin">B08B46FS3V</td><td><span class="familia">Zerobact HR</span></td><td>105×190 cm</td><td style="text-align:right"><span class="stock-num">18</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr><td class="asin">B08B3XJVRL</td><td><span class="familia">Zerobact Sac</span></td><td>105×200 cm</td><td style="text-align:right"><span class="stock-num">7</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr><td class="asin">B08D3H68P9</td><td><span class="familia">Zerobact HR</span></td><td>105×200 cm</td><td style="text-align:right"><span class="stock-num">6</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr><td class="asin">B0937NG3Z6</td><td><span class="familia">Platinum</span></td><td>180×200 cm</td><td style="text-align:right"><span class="stock-num">6</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr><td class="asin">B09YVRJSH9</td><td><span class="familia">EcoNature</span></td><td>90×190 cm</td><td style="text-align:right"><span class="stock-num">5</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr><td class="asin">B08B3YG2Y9</td><td><span class="familia">Zerobact Sac</span></td><td>90×190 cm</td><td style="text-align:right"><span class="stock-num">2</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr><td class="asin">B0937L4KFM</td><td><span class="familia">Platinum</span></td><td>150×200 cm</td><td style="text-align:right"><span class="stock-num">2</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr><td class="asin">B09L1Q46DL</td><td><span class="familia">Platinum</span></td><td>140×200 cm</td><td style="text-align:right"><span class="stock-num">1</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr><td class="asin">B085RHCM72</td><td><span class="familia">MatFoam</span></td><td>150×190 cm</td><td style="text-align:right"><span class="stock-num">1</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr><td class="asin">B0DMT7R5P8</td><td><span class="familia">Essential</span></td><td>120×190 cm</td><td style="text-align:right"><span class="stock-num">1</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr class="total-row"><td colspan="3"><strong>TOTAL ALMACÉN AMAZON</strong></td><td style="text-align:right"><span class="stock-num">419</span></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="sec-ventas" class="section" style="margin-bottom:16px">
+    <div class="section-header" style="background:#1A1A1A">
+      <h3>VENTAS</h3>
+      <span class="badge-grey">Último dato disponible: 19 dic 2026</span>
+    </div>
+    <input type="radio" id="per-30d" name="period" checked>
+    <input type="radio" id="per-15d" name="period">
+    <input type="radio" id="per-1d" name="period">
+    <div class="ptabs-bar" style="display:flex;border-bottom:2px solid #E0E0E0;background:#FAFAFA">
+      <label for="per-30d" class="ptab">30 días</label>
+      <label for="per-15d" class="ptab">15 días</label>
+      <label for="per-1d" class="ptab">19 dic (último)</label>
+    </div>
+    <div id="pview-30d">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);padding:16px;gap:12px;border-bottom:1px solid #F0F0F0;background:#FAFAFA">
+        <div><div class="kpi-label">Unidades (30d)</div><div id="k30u" class="kpi-value">2.539</div><div id="k30p" class="kpi-sub">22 nov – 19 dic · 79 ASINs</div></div>
+        <div><div class="kpi-label">Ingresos (ventas en €)</div><div id="k30e" class="kpi-value">236.619€</div><div class="kpi-sub">sin IVA</div></div>
+        <div><div class="kpi-label">Media diaria</div><div id="k30d" class="kpi-value">85 u</div><div id="k30de" class="kpi-sub">7.887 €/día</div></div>
+      </div>
+      <div style="padding:10px 16px;border-bottom:1px solid #F0F0F0;background:#FAFAFA;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <span style="font-size:11px;color:#999;font-weight:600;text-transform:uppercase;letter-spacing:0.3px;margin-right:4px">Familia:</span>
+        <button id="fb-all" onclick="filterFam30(null)" style="padding:4px 10px;border:1px solid #FF9900;background:#FF9900;color:#1A1A1A;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer">Todas</button>
+        <button id="fb-Essential" onclick="filterFam30('Essential')" style="padding:4px 10px;border:1px solid #DDD;background:#fff;color:#3F3F3F;border-radius:4px;font-size:11px;cursor:pointer">Essential</button>
+        <button id="fb-MatFoam" onclick="filterFam30('MatFoam')" style="padding:4px 10px;border:1px solid #DDD;background:#fff;color:#3F3F3F;border-radius:4px;font-size:11px;cursor:pointer">MatFoam</button>
+        <button id="fb-ZerobactSAC" onclick="filterFam30('Zerobact SAC')" style="padding:4px 10px;border:1px solid #DDD;background:#fff;color:#3F3F3F;border-radius:4px;font-size:11px;cursor:pointer">Zerobact SAC</button>
+        <button id="fb-EcoNature" onclick="filterFam30('EcoNature')" style="padding:4px 10px;border:1px solid #DDD;background:#fff;color:#3F3F3F;border-radius:4px;font-size:11px;cursor:pointer">EcoNature</button>
+        <button id="fb-Platinum" onclick="filterFam30('Platinum')" style="padding:4px 10px;border:1px solid #DDD;background:#fff;color:#3F3F3F;border-radius:4px;font-size:11px;cursor:pointer">Platinum</button>
+      </div>
+      <div id="chart30-container" style="padding:12px 16px;border-bottom:1px solid #F0F0F0;background:#FAFAFA">
+        <div style="font-size:11px;color:#999;margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:0.3px">Ingresos en € por día — 20 nov al 19 dic 2026 (total cuenta)</div>
+        <svg viewBox="0 0 760 110" xmlns="http://www.w3.org/2000/svg" style="width:100%;border-radius:4px"></svg>
+      </div>
+      <div id="pview-30d-table"></div>
+      <div id="chart30-tooltip" style="display:none;position:fixed;background:#1A1A1A;color:#fff;padding:5px 10px;border-radius:4px;font-size:11px;pointer-events:none;z-index:9999;white-space:nowrap"></div>
+      <script>
+(function(){
+var R30=[['B0DMT8DN76','Essential','135\u00d7190','am',41,485,38812],['B09YVRJSH9','EcoNature','90\u00d7190','am',5,552,24938],['B08B3Z7S6J','Zerobact SAC','180\u00d7200','am',95,104,22936],['B085RHCM72','MatFoam','150\u00d7190','am',1,252,19853],['B08B3Y1N2N','Zerobact SAC','150\u00d7190','am',0,52,9454],['B0937JMGNL','Platinum','90\u00d7190','am',151,77,8959],['B09J5J58W3','Zerobact SAC','140\u00d7200','di',-1,56,7974],['B0937KPSWX','Platinum','150\u00d7190','am',0,41,7264],['B08B3YW7LT','Zerobact SAC','160\u00d7200','am',0,32,6310],['B08B3YG2Y9','Zerobact SAC','90\u00d7190','am',2,53,5824],['B08B3Y1CMY','Zerobact SAC','105\u00d7190','di',-1,42,5497],['B0B5DLQC93','MatFoam','135\u00d7200','am',0,46,4747],['B08B3Z3H6S','Zerobact SAC','135\u00d7190','am',0,33,4736],['B0937NG3Z6','Platinum','180\u00d7200','am',6,19,4701],['B09L1P74SK','Platinum','140\u00d7190','am',23,29,4623],['B0937L4KFM','Platinum','150\u00d7200','am',2,26,4612],['B098QHNGBQ','Platinum','135\u00d7180','am',0,24,4158],['B085RBF5NK','MatFoam','135\u00d7190','am',0,41,3911],['B097NFMSFC','Zerobact SAC','120\u00d7190','di',-1,25,3537],['B08B3Y8CJ7','Zerobact SAC','90\u00d7200','di',-1,25,3138],['B08B3YZDJ1','Zerobact SAC','135\u00d7200','am',0,18,3136],['B09YVQMVH7','EcoNature','90\u00d7180','di',-1,63,3106],['B0937MBC8Y','Platinum','160\u00d7200','am',0,15,2955],['B0937LX8CP','Platinum','135\u00d7200','di',-1,14,2704],['B09L1Q46DL','Platinum','140\u00d7200','am',1,12,2683],['B0937L8X21','Platinum','135\u00d7190','am',0,15,2585],['B0937LH9YT','Platinum','160\u00d7190','am',26,14,2506],['B0937LZJ3X','Platinum','90\u00d7200','di',-1,19,2272],['B085R9BL4Q','MatFoam','90\u00d7190','di',-1,26,2036],['B09G32VGWK','Zerobact SAC','90\u00d7180','di',-1,18,1862],['B09YY6JXVT','EcoNature','120\u00d7190','di',-1,24,1821],['B08B3ZM67V','Zerobact SAC','180\u00d7190','di',-1,8,1711],['B08B3XJVRL','Zerobact SAC','105\u00d7200','am',7,13,1701],['B09YVR6DCF','EcoNature','105\u00d7190','di',-1,25,1571],['B09WN165JG','Platinum','80\u00d7190','am',0,14,1514],['B09442VD7T','Zerobact SAC','105\u00d7180','di',-1,11,1407],['B0937KS9T9','Platinum','105\u00d7190','am',0,10,1380],['B08B3XVDSH','Zerobact SAC','200\u00d7200','di',-1,5,1301],['B09Z35B4NJ','EcoNature','140\u00d7200','di',-1,13,1281],['B0937M3GXJ','Platinum','105\u00d7200','am',0,8,1170],['B0B5DN3P1K','MatFoam','160\u00d7200','di',-1,9,1049],['B0DMBZK5C1','Essential','90\u00d7190','di',-1,15,1001],['B09YVS11ZV','EcoNature','135\u00d7190','di',-1,11,976],['B08B3YQ8X3','Zerobact SAC','80\u00d7190','am',0,12,970],['B09GKH6NMF','Zerobact SAC','140\u00d7190','di',-1,5,891],['B0DMT82SPT','Essential','105\u00d7190','di',-1,10,801],['B09ZDPL9LJ','Platinum','120\u00d7200','di',-1,4,773],['B097NDJF66','MatFoam','140\u00d7190','am',0,7,711],['B085RH7T98','MatFoam','90\u00d7190','di',-1,10,671],['B0DMBP9QHQ','Essential','90\u00d7200','am',0,8,620],['B097ND7MNY','MatFoam','90\u00d7200','di',-1,8,618],['B09YVQPN4H','EcoNature','150\u00d7190','di',-1,7,613],['B097NGJD6K','MatFoam','105\u00d7200','di',-1,7,597],['B0937JVHP1','Platinum','180\u00d7190','am',0,3,582],['B0DMT81PV4','Essential','135\u00d7200','di',-1,6,570],['B0DMT8D6LC','Essential','105\u00d7200','am',25,6,548],['B09Z36H3BZ','EcoNature','120\u00d7200','di',-1,6,521],['B0DMBVBTPW','Essential','80\u00d7190','am',0,7,518],['B09YY7XLKH','EcoNature','140\u00d7190','di',-1,5,461],['B09YVQGSRP','EcoNature','90\u00d7200','di',-1,5,367],['B097NFXWKD','Platinum','120\u00d7190','am',0,2,336],['B0C37ML6KW','MatFoam','120\u00d7190','di',-1,3,272],['B08B3YMBHX','Zerobact SAC','80\u00d7200','di',-1,2,270],['B0B5DNHCH2','MatFoam','120\u00d7180','am',0,3,259],['B085RMVB3M','MatFoam','180\u00d7190','am',0,2,234],['B08B3YPJ8B','Zerobact SAC','200\u00d7190','di',-1,1,229],['B0C37QZ2S7','MatFoam','90\u00d7(?)','di',-1,3,228],['B085RBP92V','MatFoam','160\u00d7(?)','di',-1,2,210],['B09YVRBD12','EcoNature','105\u00d7180','di',-1,3,209],['B0HQJJYN73','MatFoam','105\u00d7180','di',-1,2,145],['B09YVPDBFZ','EcoNature','135\u00d7200','di',-1,1,131],['B0DMBQ8358','Essential','80\u00d7200','di',-1,2,119],['B09YY27J99','EcoNature','160\u00d7190','di',-1,1,105],['B0H5FS1GDQ','MatFoam','150\u00d7180','di',-1,1,99],['B0DMT7R5P8','Essential','120\u00d7190','am',1,1,99],['B0HQJVMGHZ','MatFoam','135\u00d7180','di',-1,1,97],['B09YVRL2L1','EcoNature','150\u00d7180','di',-1,1,94],['B0C37P4FLY','MatFoam','80\u00d7(?)','di',-1,1,66],['B0H54239H6','MatFoam','90\u00d7180','di',-1,1,65]];
+var D30=['20/11','21/11','22/11','23/11','24/11','25/11','26/11','27/11','28/11','29/11','30/11','01/12','02/12','03/12','04/12','05/12','06/12','07/12','08/12','09/12','10/12','11/12','12/12','13/12','14/12','15/12','16/12','17/12','18/12','19/12'];
+var DAILY=[19591,2164,6660,16797,17998,9196,14503,8869,1767,1485,4930,17420,12812,10616,17545,1356,518,24734,1853,15714,5871,5563,1451,473,7144,4083,6827,5777,8901,1216];
+function fmt(n){return n.toLocaleString('es-ES');}
+function buildLineChart30(fam){
+  var wrap=document.getElementById('chart30-container');
+  if(!wrap)return;
+  var el=wrap.querySelector('svg');
+  if(!el)return;
+  var ttip=document.getElementById('chart30-tooltip');
+  var famTot={},grandTot=0;
+  R30.forEach(function(r){if(!famTot[r[1]])famTot[r[1]]=0;famTot[r[1]]+=r[6];grandTot+=r[6];});
+  var FC={'Zerobact SAC':'#FF9900','Platinum':'#555','MatFoam':'#4A90D9','EcoNature':'#52B77A','Essential':'#E8750A'};
+  var famD={};
+  Object.keys(famTot).forEach(function(f){var pct=grandTot>0?famTot[f]/grandTot:0;famD[f]=DAILY.map(function(d){return d*pct;});});
+  var lineData=fam?(famD[fam]||DAILY.map(function(){return 0;})):DAILY;
+  var lineColor=fam?(FC[fam]||'#FF9900'):'#FF9900';
+  var mx=Math.max.apply(null,lineData.concat([1]));
+  var W=760,H=110,PL=10,PR=10,PT=14,PB=22,n=lineData.length,Wi=W-PL-PR,Hi=H-PT-PB;
+  var p=[];
+  var uid='lg'+(fam||'all').replace(/ /g,'_');
+  p.push('<defs><linearGradient id="'+uid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="'+lineColor+'" stop-opacity="0.18"/><stop offset="100%" stop-color="'+lineColor+'" stop-opacity="0.01"/></linearGradient></defs>');
+  p.push('<rect width="'+W+'" height="'+H+'" fill="#fff"/>');
+  [0.25,0.5,0.75].forEach(function(r){var y=(PT+Hi*(1-r)).toFixed(1);p.push('<line x1="'+PL+'" y1="'+y+'" x2="'+(W-PR)+'" y2="'+y+'" stroke="#F0F0F0" stroke-width="1"/>');p.push('<text x="'+(PL+2)+'" y="'+(parseFloat(y)-2)+'" font-size="7" fill="#DDD">'+fmt(Math.round(mx*r))+'</text>');});
+  var pts=lineData.map(function(v,i){return {x:(PL+i*Wi/(n-1)).toFixed(1),y:(PT+Hi*(1-v/mx)).toFixed(1)};});
+  var ptStr=pts.map(function(pt){return pt.x+','+pt.y;}).join(' ');
+  var areaStr=PL+','+(PT+Hi)+' '+ptStr+' '+(W-PR)+','+(PT+Hi);
+  p.push('<polygon points="'+areaStr+'" fill="url(#'+uid+')"/>');
+  p.push('<polyline points="'+ptStr+'" fill="none" stroke="'+lineColor+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>');
+  var maxIdx=0;lineData.forEach(function(v,i){if(v>lineData[maxIdx])maxIdx=i;});
+  var mp=pts[maxIdx];
+  p.push('<circle cx="'+mp.x+'" cy="'+mp.y+'" r="3" fill="'+lineColor+'"/>');
+  p.push('<text x="'+mp.x+'" y="'+(parseFloat(mp.y)-5)+'" font-size="8" fill="'+lineColor+'" text-anchor="middle" font-weight="bold">'+fmt(Math.round(lineData[maxIdx]))+'\u20ac</text>');
+  [0,6,13,17,24,29].forEach(function(i){p.push('<text x="'+pts[i].x+'" y="'+(H-4)+'" font-size="8" fill="#bbb" text-anchor="middle">'+D30[i]+'</text>');});
+  el.setAttribute('viewBox','0 0 '+W+' '+H);
+  el.setAttribute('style','width:100%;border-radius:4px;background:#fff');
+  el.innerHTML=p.join('');
+  var lbl=wrap.querySelector('div:first-child');
+  if(lbl)lbl.textContent='Ingresos en \u20ac por d\u00eda \u2014 20 nov al 19 dic 2026'+(fam?' \u00b7 '+fam:' (total cuenta)');
+  el.onmousemove=function(e){var rect=this.getBoundingClientRect();var xi=Math.round((e.clientX-rect.left)/rect.width*(n-1));if(xi<0)xi=0;if(xi>=n)xi=n-1;ttip.style.display='block';ttip.textContent=D30[xi]+': '+fmt(Math.round(lineData[xi]))+'\u20ac'+(fam?' ('+fam+')':' (total)');ttip.style.left=(e.clientX+12)+'px';ttip.style.top=(e.clientY-28)+'px';};
+  el.onmouseleave=function(){ttip.style.display='none';};
+}
+function buildTable30(fam){
+  var el=document.getElementById('pview-30d-table');
+  if(!el)return;
+  var rows=fam?R30.filter(function(r){return r[1]===fam;}):R30;
+  var totU=rows.reduce(function(a,r){return a+r[5];},0);
+  var totE=rows.reduce(function(a,r){return a+r[6];},0);
+  var ku=document.getElementById('k30u');if(ku)ku.textContent=fmt(totU);
+  var ke=document.getElementById('k30e');if(ke)ke.textContent=fmt(totE)+'\u20ac';
+  var kd=document.getElementById('k30d');if(kd)kd.textContent=Math.round(totU/30)+' u';
+  var kde=document.getElementById('k30de');if(kde)kde.textContent=fmt(Math.round(totE/30))+' \u20ac/d\u00eda';
+  var kp=document.getElementById('k30p');if(kp)kp.textContent=(fam?fam+' \u00b7 ':'22 nov \u2013 19 dic \u00b7 ')+rows.length+' ASINs';
+  var az='<span style="font-size:10px;background:#FF9900;color:#fff;padding:2px 6px;border-radius:3px;font-weight:600">Almac\u00e9n Amazon</span>';
+  var di='<span style="font-size:10px;background:#E0E0E0;color:#555;padding:2px 6px;border-radius:3px;font-weight:600">Venta directa</span>';
+  var h='<table><thead><tr><th>Producto \u00b7 ASIN</th><th>Canal</th><th style="text-align:right">u 30d</th><th style="text-align:right">\u20ac 30d</th><th style="text-align:right">Stock</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    var sc=r[4]===-1?'<span style="color:#999">\u2014</span>':(r[4]===0?'<span class="stock-zero">0</span>':'<span class="stock-num">'+r[4]+'</span>');
+    h+='<tr><td><span class="familia">'+r[1]+'</span> '+r[2]+'<br><span class="asin">'+r[0]+'</span></td><td>'+(r[3]==='am'?az:di)+'</td><td style="text-align:right"><strong>'+fmt(r[5])+'</strong></td><td style="text-align:right">'+fmt(r[6])+'\u20ac</td><td style="text-align:right">'+sc+'</td></tr>';
+  });
+  h+='<tr class="total-row"><td colspan="2"><strong>TOTAL '+(fam||rows.length+' ASINs')+'</strong></td><td style="text-align:right"><strong>'+fmt(totU)+'</strong></td><td style="text-align:right"><strong>'+fmt(totE)+'\u20ac</strong></td><td></td></tr></tbody></table>';
+  h+='<div style="padding:8px 12px;font-size:10px;color:#999;border-top:1px solid #F0F0F0">Almac\u00e9n Amazon = sourcing_sellable_units reportado por Amazon \u00b7 Venta directa = dropshipping desde Matnature \u00b7 Stock al 19 dic 2026 \u00b7 20 y 21 dic sin datos (lag normal de Vendor)</div>';
+  el.innerHTML=h;
+  el.style.display='';
+}
+window.filterFam30=function(fam){
+  document.querySelectorAll('[id^="fb-"]').forEach(function(b){
+    var key=fam?fam.replace(/ /g,''):'all';
+    var isSel=b.id==='fb-'+key;
+    b.style.background=isSel?'#FF9900':'#fff';
+    b.style.borderColor=isSel?'#FF9900':'#DDD';
+    b.style.color=isSel?'#1A1A1A':'#3F3F3F';
+    b.style.fontWeight=isSel?'600':'400';
+  });
+  var wrap=document.getElementById('chart30-container');
+  if(wrap)wrap.style.display=fam?'none':'block';
+  if(!fam)buildLineChart30(null);
+  buildTable30(fam);
+};
+buildLineChart30(null);
+buildTable30(null);
+})();
+      </script>
+    </div>
+    <div id="pview-15d" style="display:none">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);padding:16px;gap:12px;border-bottom:1px solid #F0F0F0;background:#FAFAFA">
+        <div><div class="kpi-label">Unidades (15d)</div><div class="kpi-value">809</div><div class="kpi-sub">7 dic – 19 dic · 13 días</div></div>
+        <div><div class="kpi-label">Ingresos (ventas en €)</div><div class="kpi-value">89.607€</div><div class="kpi-sub">sin IVA</div></div>
+        <div><div class="kpi-label">Media diaria</div><div class="kpi-value">62 u</div><div class="kpi-sub">6.893 €/día</div></div>
+      </div>
+      <div style="padding:12px 16px;border-bottom:1px solid #F0F0F0;background:#FAFAFA">
+        <div style="font-size:11px;color:#999;margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:0.3px">Ingresos en € por día — 7 dic al 19 dic 2026</div>
+        <svg viewBox="0 0 760 110" xmlns="http://www.w3.org/2000/svg" style="width:100%;border-radius:4px">
+          <defs>
+            <linearGradient id="lg15" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FF9900" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="#FF9900" stop-opacity="0.01"/>
+            </linearGradient>
+          </defs>
+          <rect width="760" height="110" fill="#fff"/>
+          <line x1="10" y1="32.5" x2="750" y2="32.5" stroke="#F0F0F0" stroke-width="1"/>
+          <line x1="10" y1="51" x2="750" y2="51" stroke="#F0F0F0" stroke-width="1"/>
+          <line x1="10" y1="69.5" x2="750" y2="69.5" stroke="#F0F0F0" stroke-width="1"/>
+          <text x="12" y="30" font-size="7" fill="#DDD">18.550€</text>
+          <text x="12" y="49" font-size="7" fill="#DDD">12.367€</text>
+          <text x="12" y="67" font-size="7" fill="#DDD">6.183€</text>
+          <polygon points="10,88 10,14 71.7,82.5 133.3,41 195,70.4 256.7,71.4 318.3,83.7 380,86.6 441.7,66.6 503.3,75.8 565,67.6 626.7,70.7 688.3,61.4 750,84.4 750,88" fill="url(#lg15)"/>
+          <polyline points="10,14 71.7,82.5 133.3,41 195,70.4 256.7,71.4 318.3,83.7 380,86.6 441.7,66.6 503.3,75.8 565,67.6 626.7,70.7 688.3,61.4 750,84.4" fill="none" stroke="#FF9900" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="10" cy="14" r="4" fill="#FF9900"/>
+          <text x="17" y="11" font-size="8" fill="#1A1A1A" font-weight="bold">24.734€</text>
+          <text x="10" y="105" font-size="8" fill="#999" text-anchor="middle">07/12</text>
+          <text x="256.7" y="105" font-size="8" fill="#999" text-anchor="middle">11/12</text>
+          <text x="503.3" y="105" font-size="8" fill="#999" text-anchor="middle">15/12</text>
+          <text x="750" y="105" font-size="8" fill="#999" text-anchor="middle">19/12</text>
+        </svg>
+      </div>
+      <div id="pview-15d-table"></div>
+      <script>
+      var ROWS_15D=[
+['B0DMT8DN76','Essential','135\u00d7190','am',41,204,'16.425\u20ac'],
+['B085RHCM72','MatFoam','150\u00d7190','am',1,116,'9.203\u20ac'],
+['B08B3YG2Y9','Zerobact SAC','90\u00d7190','am',2,41,'4.506\u20ac'],
+['B08B3Y1N2N','Zerobact SAC','150\u00d7190','am',0,39,'7.112\u20ac'],
+['B09YVRJSH9','EcoNature','90\u00d7190','am',5,32,'1.559\u20ac'],
+['B08B3Y1CMY','Zerobact SAC','105\u00d7190','di',null,27,'3.546\u20ac'],
+['B09J5J58W3','Zerobact SAC','140\u00d7200','di',null,23,'3.318\u20ac'],
+['B0B5DLQC93','MatFoam','135\u00d7200','di',null,21,'2.193\u20ac'],
+['B0937JMGNL','Platinum','90\u00d7190','am',151,20,'2.364\u20ac'],
+['B09YVQMVH7','EcoNature','90\u00d7180','di',null,16,'787\u20ac'],
+['B08B3Z7S6J','Zerobact SAC','180\u00d7200','am',95,15,'3.370\u20ac'],
+['B09L1P74SK','Platinum','140\u00d7190','am',23,14,'2.232\u20ac'],
+['B085RBF5NK','MatFoam','135\u00d7190','am',0,13,'1.244\u20ac'],
+['B098QHNGBQ','Platinum','135\u00d7180','am',0,13,'2.303\u20ac'],
+['B08B3Y8CJ7','Zerobact SAC','90\u00d7200','di',null,12,'1.506\u20ac'],
+['B08B3YZDJ1','Zerobact SAC','135\u00d7200','di',null,12,'2.108\u20ac'],
+['B0937L4KFM','Platinum','150\u00d7200','am',2,12,'2.156\u20ac'],
+['B0937MBC8Y','Platinum','160\u00d7200','am',0,12,'2.364\u20ac'],
+['B09G32VGWK','Zerobact SAC','90\u00d7180','di',null,11,'1.148\u20ac'],
+['B097NFMSFC','Zerobact SAC','120\u00d7190','di',null,10,'1.415\u20ac'],
+['B0937LX8CP','Platinum','135\u00d7200','di',null,8,'1.565\u20ac'],
+['B085R9BL4Q','MatFoam','90\u00d7190','di',null,7,'548\u20ac'],
+['B08B3YW7LT','Zerobact SAC','160\u00d7200','am',0,7,'1.380\u20ac'],
+['B0937KS9T9','Platinum','105\u00d7190','am',0,7,'966\u20ac'],
+['B097ND7MNY','MatFoam','90\u00d7200','di',null,7,'543\u20ac'],
+['B09WN165JG','Platinum','80\u00d7190','am',0,7,'763\u20ac'],
+['B09Z35B4NJ','EcoNature','140\u00d7200','di',null,6,'610\u20ac'],
+['B0937LZJ3X','Platinum','90\u00d7200','di',null,5,'598\u20ac'],
+['B0937NG3Z6','Platinum','180\u00d7200','am',6,5,'1.206\u20ac'],
+['B09L1Q46DL','Platinum','140\u00d7200','am',1,5,'1.183\u20ac'],
+['B09YVS11ZV','EcoNature','135\u00d7190','di',null,5,'444\u20ac'],
+['B0DMT8D6LC','Essential','105\u00d7200','am',25,5,'460\u20ac'],
+['B08B3YQ8X3','Zerobact SAC','80\u00d7190','di',null,4,'336\u20ac'],
+['B08B3ZM67V','Zerobact SAC','180\u00d7190','di',null,4,'880\u20ac'],
+['B09442VD7T','Zerobact SAC','105\u00d7180','di',null,4,'537\u20ac'],
+['B09YVR6DCF','EcoNature','105\u00d7190','di',null,4,'251\u20ac'],
+['B0B5DN3P1K','MatFoam','160\u00d7200','di',null,4,'471\u20ac'],
+['B0DMBP9QHQ','Essential','90\u00d7200','am',0,4,'321\u20ac'],
+['B08B3XJVRL','Zerobact SAC','105\u00d7200','am',7,3,'393\u20ac'],
+['B0937M3GXJ','Platinum','105\u00d7200','am',0,3,'439\u20ac'],
+['B097NDJF66','MatFoam','140\u00d7190','am',0,3,'306\u20ac'],
+['B09YY6JXVT','EcoNature','120\u00d7190','di',null,3,'235\u20ac'],
+['B0C37QZ2S7','Zerobact SAC','90\u00d7(?)','di',null,3,'228\u20ac'],
+['B0DMBVBTPW','Essential','80\u00d7190','am',0,3,'222\u20ac'],
+['B085RH7T98','MatFoam','90\u00d7(?)','di',null,2,'129\u20ac'],
+['B08B3XVDSH','Zerobact SAC','200\u00d7200','di',null,2,'521\u20ac'],
+['B08B3YMBHX','Zerobact SAC','80\u00d7200','di',null,2,'271\u20ac'],
+['B0937JVHP1','Platinum','180\u00d7190','am',0,2,'388\u20ac'],
+['B0937KPSWX','Platinum','150\u00d7190','am',0,2,'353\u20ac'],
+['B097NGJD6K','MatFoam','105\u00d7200','di',null,2,'171\u20ac'],
+['B09ZDPL9LJ','Platinum','120\u00d7200','di',null,2,'387\u20ac'],
+['B0B5DNHCH2','MatFoam','120\u00d7180','am',0,2,'173\u20ac'],
+['B0DMBZK5C1','Essential','90\u00d7190','di',null,2,'133\u20ac'],
+['B0HQJJYN73','MatFoam','105\u00d7180','di',null,2,'146\u20ac'],
+['B085RBP92V','MatFoam','160\u00d7(?)','di',null,1,'105\u20ac'],
+['B08B3Z3H6S','Zerobact SAC','135\u00d7190','am',0,1,'144\u20ac'],
+['B0937LH9YT','Platinum','160\u00d7190','am',26,1,'179\u20ac'],
+['B09GKH6NMF','Zerobact SAC','140\u00d7190','di',null,1,'178\u20ac'],
+['B09YVPDBFZ','EcoNature','135\u00d7200','di',null,1,'132\u20ac'],
+['B09YY7XLKH','EcoNature','140\u00d7190','di',null,1,'92\u20ac'],
+['B09Z36H3BZ','EcoNature','120\u00d7200','di',null,1,'87\u20ac'],
+['B0DMT82SPT','Essential','105\u00d7190','di',null,1,'80\u20ac'],
+['B0H5FS1GDQ','MatFoam','150\u00d7180','di',null,1,'99\u20ac'],
+['B0HQJVMGHZ','MatFoam','135\u00d7180','di',null,1,'98\u20ac']
+];
+var SPARK15D={
+'B0DMT8DN76':[57,2,29,4,2,1,0,12,7,31,31,28,0],
+'B085RHCM72':[32,1,11,9,12,0,0,3,11,13,1,22,1],
+'B08B3YG2Y9':[4,1,2,5,5,3,2,1,3,1,2,8,4],
+'B08B3Y1N2N':[8,0,13,2,6,0,0,2,2,1,0,3,2],
+'B09YVRJSH9':[7,0,3,7,2,0,0,7,4,0,1,1,0],
+'B08B3Y1CMY':[17,0,4,0,0,0,0,1,1,1,2,1,0],
+'B09J5J58W3':[8,0,5,2,3,2,0,1,0,0,0,1,1],
+'B0B5DLQC93':[2,0,7,0,0,2,0,7,0,3,0,0,0],
+'B0937JMGNL':[2,1,2,1,1,2,0,0,2,3,5,1,0],
+'B09YVQMVH7':[5,2,1,1,1,0,0,4,0,1,0,1,0]
+};
+function buildSparkSVG(asin,w,h){var d=SPARK15D[asin];if(!d)return '';var mx=Math.max.apply(null,d.concat([1]));var pts=d.map(function(v,i){return (4+i*(w-8)/12)+','+(h-2-(v/mx)*(h-4));}).join(' ');return '<polyline points="'+pts+'" fill="none" stroke="#FF9900" stroke-width="1.5" stroke-linejoin="round"/>';}
+function drawSparks15d(){document.querySelectorAll('#pview-15d-table .spk-m').forEach(function(s){var a=s.dataset.a;if(SPARK15D[a])s.innerHTML=buildSparkSVG(a,70,22);});}
+function createModal15d(){if(document.getElementById('spark-modal-15d'))return;var m=document.createElement('div');m.id='spark-modal-15d';m.style.cssText='display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:9999;background:rgba(0,0,0,0.5)';m.onclick=function(){this.style.display='none';};m.innerHTML='<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;padding:20px;border-radius:8px;min-width:340px;max-width:500px;box-shadow:0 4px 24px rgba(0,0,0,0.2)" onclick="event.stopPropagation()"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span id="smt15-title" style="font-weight:600;font-size:14px;color:#1A1A1A"></span><span style="cursor:pointer;color:#999;font-size:22px;line-height:1" onclick="document.getElementById(\'spark-modal-15d\').style.display=\'none\'">\u00d7</span></div><svg id="smt15-svg" viewBox="0 0 320 100" xmlns="http://www.w3.org/2000/svg" style="width:100%;border-radius:4px"></svg><div id="smt15-labels" style="display:flex;justify-content:space-between;font-size:9px;color:#999;margin-top:4px;padding:0 6px"></div></div>';document.body.appendChild(m);}
+function openModal(asin,name){createModal15d();var d=SPARK15D[asin];if(!d)return;var mx=Math.max.apply(null,d.concat([1]));var W=320,H=100,P=12;var html='<rect width="'+W+'" height="'+H+'" fill="#FAFAFA"/>';[0.5,1].forEach(function(r){var y=P+(1-r)*(H-P*2);html+='<line x1="'+P+'" y1="'+y+'" x2="'+(W-P)+'" y2="'+y+'" stroke="#EBEBEB" stroke-width="0.5"/><text x="'+(P-1)+'" y="'+(y+3)+'" font-size="7" fill="#bbb" text-anchor="end">'+Math.round(mx*r)+'</text>';});var pts=d.map(function(v,i){return (P+i*(W-P*2)/12)+','+(P+(1-v/mx)*(H-P*2));}).join(' ');html+='<polygon points="'+P+','+(H-P)+' '+pts+' '+(P+12*(W-P*2)/12)+','+(H-P)+'" fill="#FF9900" fill-opacity="0.08"/><polyline points="'+pts+'" fill="none" stroke="#FF9900" stroke-width="2" stroke-linejoin="round"/>';d.forEach(function(v,i){if(v>0){var x=P+i*(W-P*2)/12,y=P+(1-v/mx)*(H-P*2);html+='<circle cx="'+x+'" cy="'+y+'" r="2.5" fill="#FF9900"/><text x="'+x+'" y="'+(y-4)+'" font-size="7" fill="#FF9900" text-anchor="middle">'+v+'</text>';}});document.getElementById('smt15-svg').innerHTML=html;document.getElementById('smt15-title').textContent=name+' \u2014 7 al 19 dic';document.getElementById('smt15-labels').innerHTML=['7/12','','','10/12','','','13/12','','','16/12','','','19/12'].map(function(t){return '<span>'+t+'</span>';}).join('');document.getElementById('spark-modal-15d').style.display='block';}
+function buildTable15d(){var el=document.getElementById('pview-15d-table');if(!el)return;var SPKS={'B0DMT8DN76':1,'B085RHCM72':1,'B08B3YG2Y9':1,'B08B3Y1N2N':1,'B09YVRJSH9':1,'B08B3Y1CMY':1,'B09J5J58W3':1,'B0B5DLQC93':1,'B0937JMGNL':1,'B09YVQMVH7':1};var az='<span style="font-size:10px;background:#FF9900;color:#fff;padding:2px 6px;border-radius:3px;font-weight:600">Almac\u00e9n Amazon</span>';var di='<span style="font-size:10px;background:#E0E0E0;color:#555;padding:2px 6px;border-radius:3px;font-weight:600">Venta directa</span>';var h='<table><thead><tr><th>Producto \u00b7 ASIN</th><th>Canal</th><th style="text-align:right">u</th><th style="text-align:right">\u20ac 15d</th><th style="text-align:right">Stock</th><th style="text-align:center;min-width:80px">Tendencia</th></tr></thead><tbody>';ROWS_15D.forEach(function(r){var asin=r[0],fam=r[1],med=r[2],canal=r[3],stock=r[4],units=r[5],eur=r[6];var badge=canal==='am'?az:di;var sc=stock===null?'<span style="color:#999">\u2014</span>':(stock===0?'<span class="stock-zero">0</span>':'<span class="stock-num">'+stock+'</span>');var spark=SPKS[asin]?'<svg class="spk-m" data-a="'+asin+'" data-n="'+fam+' '+med+'" viewBox="0 0 70 22" xmlns="http://www.w3.org/2000/svg" style="width:70px;height:22px;cursor:pointer;display:block;margin:0 auto"><title>Ver tendencia</title></svg>':'<span style="color:#DDD">\u00b7</span>';h+='<tr><td><span class="familia">'+fam+'</span> '+med+'<br><span class="asin">'+asin+'</span></td><td>'+badge+'</td><td style="text-align:right"><strong>'+units+'</strong></td><td style="text-align:right">'+eur+'</td><td style="text-align:right">'+sc+'</td><td style="text-align:center;padding:2px">'+spark+'</td></tr>';});h+='<tr class="total-row"><td colspan="2"><strong>TOTAL 15d \u00b7 64 ASINs</strong></td><td style="text-align:right"><strong>809</strong></td><td style="text-align:right"><strong>89.607\u20ac</strong></td><td></td><td></td></tr></tbody></table><div style="padding:8px 12px;font-size:10px;color:#999;border-top:1px solid #F0F0F0">Almac\u00e9n Amazon = sourcing_sellable_units reportado por Amazon \u00b7 Venta directa = dropshipping desde Matnature \u00b7 Stock al 19 dic 2026 \u00b7 Clic en tendencia para detalle diario (top 10)</div>';el.innerHTML=h;el.querySelectorAll('.spk-m').forEach(function(s){s.addEventListener('click',function(){openModal(this.dataset.a,this.dataset.n);});});drawSparks15d();}
+buildTable15d();
+      </script>
+    </div>
+    <div id="pview-1d" style="display:none">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);padding:16px;gap:12px;background:#FAFAFA;border-bottom:1px solid #F0F0F0">
+        <div><div class="kpi-label">Unidades (19 dic)</div><div class="kpi-value">9</div><div class="kpi-sub">Domingo · 5 ASINs</div></div>
+        <div><div class="kpi-label">Ingresos (19 dic)</div><div class="kpi-value">1.216€</div><div class="kpi-sub">sin IVA</div></div>
+        <div><div class="kpi-label">Lag de datos</div><div class="kpi-value" style="font-size:16px;color:#999">~2-3 días</div><div class="kpi-sub">20 y 21 dic aún sin datos</div></div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Producto · ASIN</th>
+            <th>Canal</th>
+            <th style="text-align:right">u</th>
+            <th style="text-align:right">€</th>
+            <th style="text-align:right">Stock</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="familia">Zerobact SAC</span> 90×190<br><span class="asin">B08B3YG2Y9</span></td><td><span style="font-size:10px;background:#FF9900;color:#fff;padding:2px 7px;border-radius:3px;font-weight:600">Amazon</span></td><td style="text-align:right"><strong>4</strong></td><td style="text-align:right">439,60€</td><td style="text-align:right"><span class="stock-num">2</span></td></tr>
+          <tr><td><span class="familia">Zerobact SAC</span> 150×190<br><span class="asin">B08B3Y1N2N</span></td><td><span style="font-size:10px;background:#FF9900;color:#fff;padding:2px 7px;border-radius:3px;font-weight:600">Amazon</span></td><td style="text-align:right"><strong>2</strong></td><td style="text-align:right">360,28€</td><td style="text-align:right"><span class="stock-zero">0</span></td></tr>
+          <tr><td><span class="familia">Platinum</span> 160×200<br><span class="asin">B0937MBC8Y</span></td><td><span style="font-size:10px;background:#FF9900;color:#fff;padding:2px 7px;border-radius:3px;font-weight:600">Amazon</span></td><td style="text-align:right"><strong>1</strong></td><td style="text-align:right">197,03€</td><td style="text-align:right"><span class="stock-zero">0</span></td></tr>
+          <tr><td><span class="familia">Zerobact SAC</span> 140×200<br><span class="asin">B09J5J58W3</span></td><td><span style="font-size:10px;background:#E0E0E0;color:#555;padding:2px 7px;border-radius:3px;font-weight:600">Directo</span></td><td style="text-align:right"><strong>1</strong></td><td style="text-align:right">141,10€</td><td style="text-align:right"><span style="color:#999">—</span></td></tr>
+          <tr><td><span class="familia">MatFoam</span> 150×190<br><span class="asin">B085RHCM72</span></td><td><span style="font-size:10px;background:#FF9900;color:#fff;padding:2px 7px;border-radius:3px;font-weight:600">Amazon</span></td><td style="text-align:right"><strong>1</strong></td><td style="text-align:right">78,31€</td><td style="text-align:right"><span class="stock-num">1</span></td></tr>
+          <tr class="total-row"><td colspan="2"><strong>TOTAL 19 dic (domingo)</strong></td><td style="text-align:right"><strong>9</strong></td><td style="text-align:right"><strong>1.216,32€</strong></td><td></td></tr>
+        </tbody>
+      </table>
+      <div style="padding:8px 12px;font-size:10px;color:#999;border-top:1px solid #F0F0F0">Los días 20 y 21 de diciembre devuelven 0 unidades — lag normal de Vendor Central (2-3 días hábiles)</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== IT ===== -->
+<div id="tab-it" class="content">
+  <div class="eu-note">
+    <strong>Catálogo Pan-EU:</strong> Italia, Alemania y Francia comparten el mismo catálogo Zerobact con un único pool de stock en almacenes Amazon EU. Las 169 unidades "sellable on hand" se distribuyen automáticamente según la demanda de cada marketplace.
+  </div>
+
+  <div class="grid-2">
+    <div class="kpi-card">
+      <div class="kpi-label">Sellable on hand units (Pool EU)</div>
+      <div class="kpi-value">169</div>
+      <div class="kpi-sub">6 ASINs activos · Retail Analytics 1-20 dic 2026</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">OOS del catálogo IT</div>
+      <div class="kpi-value" style="color:#3F3F3F">0%</div>
+      <div class="kpi-sub">Sin agotados en Italia · 1 ASIN inactivo</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <h3>STOCK ALMACÉN AMAZON — CATÁLOGO PAN-EU (vista IT)</h3>
+      <span class="badge-orange">169 u · 20 dic 2026</span>
+      <span class="badge-grey">Sellable on hand units</span>
+    </div>
+    <div class="section-body">
+      <table>
+        <thead>
+          <tr>
+            <th>ASIN</th>
+            <th>Producto / Familia</th>
+            <th>Medida</th>
+            <th style="text-align:right">Stock EU</th>
+            <th>Estado IT</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="asin">B08B44RDXM</td><td><span class="familia">Zerobact HR</span><span class="medida">Zerobact Hohe Resilienz</span></td><td>135×190 cm</td><td style="text-align:right"><span class="stock-num">42</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr><td class="asin">B08B447ZVN</td><td><span class="familia">Zerobact HR Superior</span><span class="medida">Zerobact HR Superior</span></td><td>80×190 cm</td><td style="text-align:right"><span class="stock-num">40</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr><td class="asin">B097NDM894</td><td><span class="familia">Zerobact</span><span class="medida">Zerobact antibacteriano</span></td><td>120×190 cm</td><td style="text-align:right"><span class="stock-num">36</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr><td class="asin">B08D3L9389</td><td><span class="familia">Zerobact Viscoelástico</span><span class="medida">Zerobact Viscoelástico</span></td><td>150×200 cm</td><td style="text-align:right"><span class="stock-num">35</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr><td class="asin">B08D3NVLQG</td><td><span class="familia">Zerobact</span><span class="medida">Zerobact antibacteriano</span></td><td>90×200 cm</td><td style="text-align:right"><span class="stock-num">10</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr><td class="asin">B08D3H68P9</td><td><span class="familia">Zerobact Viscoelástico</span><span class="medida">Zerobact Viscoelástico</span></td><td>105×200 cm</td><td style="text-align:right"><span class="stock-num">6</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr class="total-row"><td colspan="3"><strong>TOTAL POOL EU</strong></td><td style="text-align:right"><span class="stock-num">169</span></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <h3>VENTAS IT — Retail Analytics (Shipped Revenue · 20 nov – 19 dic)</h3>
+      <span class="badge-orange">3 u · 470,25 €</span>
+      <span class="badge-grey">MerchantSpring · shippedRevenue</span>
+    </div>
+    <div class="section-body">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);padding:16px;gap:12px;border-bottom:1px solid #F0F0F0;background:#FAFAFA">
+        <div><div class="kpi-label">Unidades enviadas (30d)</div><div class="kpi-value">3</div><div class="kpi-sub">20 nov – 19 dic 2026</div></div>
+        <div><div class="kpi-label">Ingresos shipping (30d)</div><div class="kpi-value">470,25 €</div><div class="kpi-sub">shippedRevenue — sin IVA</div></div>
+        <div><div class="kpi-label">Días con ventas</div><div class="kpi-value">3/30</div><div class="kpi-sub">Volumen bajo · catálogo IT incipiente</div></div>
+      </div>
+      <table>
+        <thead><tr><th>Fecha</th><th>Unidades</th><th style="text-align:right">Ingresos</th></tr></thead>
+        <tbody>
+          <tr><td>04/12/2026</td><td>1</td><td style="text-align:right">187,40 €</td></tr>
+          <tr><td>13/12/2026</td><td>1</td><td style="text-align:right">118,85 €</td></tr>
+          <tr><td>17/12/2026</td><td>1</td><td style="text-align:right">164,00 €</td></tr>
+          <tr class="total-row"><td><strong>TOTAL 30d</strong></td><td><strong>3</strong></td><td style="text-align:right"><strong>470,25 €</strong></td></tr>
+        </tbody>
+      </table>
+      <div style="padding:8px 12px;font-size:10px;color:#999;border-top:1px solid #F0F0F0">Datos vía MerchantSpring (channelId 83406386). Conexión Vendor IT activada el 22 dic — histórico en sincronización progresiva.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DE ===== -->
+<div id="tab-de" class="content">
+  <div class="eu-note">
+    <strong>Catálogo Pan-EU:</strong> Mismo pool de stock que Italia (169 u en almacenes Amazon EU). En diciembre, Amazon recibió 164 u del proveedor para el catálogo DE (net received). Un ASIN aparece OOS en DE (B08B461MJX).
+  </div>
+
+  <div class="grid-2">
+    <div class="kpi-card">
+      <div class="kpi-label">Pool EU compartido (Sellable on hand)</div>
+      <div class="kpi-value">169</div>
+      <div class="kpi-sub">Mismo stock que IT · Ver pestaña Italia</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Recibidas de proveedor en dic 2026</div>
+      <div class="kpi-value">164</div>
+      <div class="kpi-sub">Net received units · Retail Analytics DE</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <h3>CATÁLOGO VENDOR DE — ASINs activos (1-20 dic 2026)</h3>
+      <span class="badge-orange">164 u recibidas</span>
+      <span class="badge-grey">Net received units · Retail Analytics</span>
+    </div>
+    <div class="section-body">
+      <table>
+        <thead>
+          <tr>
+            <th>ASIN</th>
+            <th>Producto</th>
+            <th>Medida</th>
+            <th style="text-align:right">Recibidas (dic)</th>
+            <th>Estado DE</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="asin">B08B44RDXM</td><td><span class="familia">Zerobact HR</span><span class="medida">Zerobact Hohe Resilienz</span></td><td>135×190 cm</td><td style="text-align:right"><span class="stock-num">54</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr><td class="asin">B08D3NVLQG</td><td><span class="familia">Zerobact</span><span class="medida">Zerobact antibacteriano</span></td><td>90×200 cm</td><td style="text-align:right"><span class="stock-num">35</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr><td class="asin">B08B447ZVN</td><td><span class="familia">Zerobact HR Superior</span><span class="medida">Zerobact HR Superior</span></td><td>80×190 cm</td><td style="text-align:right"><span class="stock-num">32</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr><td class="asin">B08D3H68P9</td><td><span class="familia">Zerobact Viscoelástico</span><span class="medida">Zerobact Viscoelástico</span></td><td>105×200 cm</td><td style="text-align:right"><span class="stock-num">23</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr><td class="asin">B08D3L9389</td><td><span class="familia">Zerobact Viscoelástico</span><span class="medida">Zerobact Viscoelástico</span></td><td>150×200 cm</td><td style="text-align:right"><span class="stock-num">13</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr><td class="asin">B097NDM894</td><td><span class="familia">Zerobact</span><span class="medida">Zerobact antibacteriano</span></td><td>120×190 cm</td><td style="text-align:right"><span class="stock-num">7</span></td><td><span class="ok-badge">OK</span></td></tr>
+          <tr><td class="asin">B08B461MJX</td><td><span class="familia">Zerobact Hochbelastbar</span><span class="medida">Zerobact Hochbelastbar</span></td><td>90×190 cm</td><td style="text-align:right"><span class="stock-zero">0</span></td><td><span class="oos-badge">OOS</span></td></tr>
+          <tr class="total-row"><td colspan="3"><strong>TOTAL RECIBIDAS DIC</strong></td><td style="text-align:right"><span class="stock-num">164</span></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div style="font-size:11px; color:#999; margin-bottom:16px; padding: 0 4px;">Nota: "Recibidas dic" = unidades recibidas del proveedor durante 1-20 dic 2026, no el stock disponible actual. El stock sellable on hand es el pool EU compartido (ver pestaña IT).</div>
+
+  <div class="pending-section">
+    <div class="pending-header">
+      <h3>VENTAS DE — sincronizando</h3>
+    </div>
+    <div class="pending-body">
+      <div class="pending-icon">⏳</div>
+      <div>Conexión Vendor DE activada el 22 dic 2026 — datos en sincronización</div>
+      <div style="margin-top:4px; font-size:11px;">Epinium tarda 24-48h en sincronizar el histórico de Vendor Central. Disponible a partir del 23-24 dic.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FR ===== -->
+<div id="tab-fr" class="content">
+  <div class="eu-note">
+    <strong>Francia — Sin actividad en diciembre 2026:</strong> El catálogo Vendor FR tiene 4 ASINs activos pero con OOS del 100%. No se han recibido unidades en diciembre. Amazon no tiene stock en almacenes FR en este período.
+  </div>
+
+  <div class="grid-2">
+    <div class="kpi-card">
+      <div class="kpi-label">Sellable on hand units (almacén FR)</div>
+      <div class="kpi-value" style="color:#ccc">0</div>
+      <div class="kpi-sub">OOS 100% en todos los ASINs · 20 dic 2026</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">ASINs en catálogo FR</div>
+      <div class="kpi-value" style="color:#3F3F3F">4</div>
+      <div class="kpi-sub">Todos OOS · 2 con OOS 100% explícito</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <h3>CATÁLOGO VENDOR FR — ASINs (1-20 dic 2026)</h3>
+      <span class="badge-orange" style="background:#C00">0 u en stock</span>
+      <span class="badge-grey">Retail Analytics FR</span>
+    </div>
+    <div class="section-body">
+      <table>
+        <thead>
+          <tr>
+            <th>ASIN</th>
+            <th>Producto</th>
+            <th>Medida</th>
+            <th style="text-align:right">Recibidas (dic)</th>
+            <th>Estado FR</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="asin">B08B44RDXM</td><td><span class="familia">Zerobact HR</span><span class="medida">Zerobact HR antibactérien</span></td><td>135×190 cm</td><td style="text-align:right"><span class="stock-zero">0</span></td><td><span class="oos-badge">OOS</span></td></tr>
+          <tr><td class="asin">B097NDM894</td><td><span class="familia">Zerobact</span><span class="medida">Zerobact antibactérien</span></td><td>120×190 cm</td><td style="text-align:right"><span class="stock-zero">0</span></td><td><span class="oos-badge">OOS</span></td></tr>
+          <tr><td class="asin">B08B4631HY</td><td><span class="familia">Zerobact</span><span class="medida">Zerobact antibactérien</span></td><td style="color:#aaa;font-size:11px">n/d – sin conexión FR</td><td style="text-align:right"><span class="stock-zero">0</span></td><td><span class="oos-badge">OOS 100%</span></td></tr>
+          <tr><td class="asin">B08D3NVLQG</td><td><span class="familia">Zerobact</span><span class="medida">Zerobact antibactérien</span></td><td>90×200 cm</td><td style="text-align:right"><span class="stock-zero">0</span></td><td><span class="oos-badge">OOS 100%</span></td></tr>
+          <tr class="total-row"><td colspan="3"><strong>TOTAL FR</strong></td><td style="text-align:right"><span class="stock-zero">0</span></td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="pending-section">
+    <div class="pending-header">
+      <h3>VENTAS DIARIAS FR — próximamente</h3>
+    </div>
+    <div class="pending-body">
+      <div class="pending-icon">📊</div>
+      <div>Ventas diarias y tendencia — Marketplace Francia (actividad mínima en dic 2026)</div>
+      <div style="margin-top:4px; font-size:11px;">Requiere conexión Vendor FR en Epinium o extracción de Vendor Central web</div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('td span').forEach(function(s) {
+  if (s.style.background === 'rgb(255, 153, 0)' && s.textContent.trim() === 'Amazon') s.textContent = 'Almacén Amazon';
+  if (s.style.background === 'rgb(224, 224, 224)' && s.textContent.trim() === 'Directo') s.textContent = 'Venta directa';
+});
+</script>
+</body>
+</html>
